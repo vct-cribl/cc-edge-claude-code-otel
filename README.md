@@ -505,14 +505,14 @@ Cribl Edge tracks file state in its kvstore. If you need to re-ingest files from
 
 ## Authors
 
-* Andrew Hendrix - <Andrewh@VisiCoreTech.com>
-* Jacob Evans - <jevans@VisiCoreTech.com>
+* Andrew Hendrix
+* Jacob Evans
 
-To contact us, please email <CriblPacks@VisiCoreTech.com>.
+To contact us, please reach the pack maintainers on [Cribl Community Slack](https://cribl-community.slack.com).
 
 ## Contributing to the Pack
 
-To contribute to this Pack, or to report any issues or enhancement requests, please connect with **VisiCore Tech** on [Cribl Community Slack](https://cribl-community.slack.com) or email us at: <CriblPacks@visicoretech.com>.
+To contribute to this Pack, or to report any issues or enhancement requests, please connect with **the pack maintainers** on [Cribl Community Slack](https://cribl-community.slack.com).
 
 ## License
 ---
