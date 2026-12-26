@@ -103,6 +103,12 @@ describe("pipeline behavior (fixture-driven)", () => {
 				if (fixture.expectedFile !== null) {
 					const expected = loadEvents(fixture.expectedFile);
 					if (fixture.pipeline === "claude_tokens") {
+						// The preview also returns the events the pipeline dropped.
+						result.splice(
+							0,
+							result.length,
+							...result.filter((event) => !event.__dropped),
+						);
 						result.sort((a, b) =>
 							String(a.category).localeCompare(String(b.category)),
 						);
