@@ -1,0 +1,37 @@
+[
+	{
+		"_metric": "claude_tokens",
+		"_value": 8,
+		"model": "test-model",
+		"category": "cache_read",
+		"host": "fixture-host"
+	},
+	{
+		"_metric": "claude_tokens",
+		"_value": 6,
+		"model": "test-model",
+		"category": "cache_write_1h",
+		"host": "fixture-host"
+	},
+	{
+		"_metric": "claude_tokens",
+		"_value": 4,
+		"model": "test-model",
+		"category": "cache_write_5m",
+		"host": "fixture-host"
+	},
+	{
+		"_metric": "claude_tokens",
+		"_value": 14,
+		"model": "test-model",
+		"category": "input",
+		"host": "fixture-host"
+	},
+	{
+		"_metric": "claude_tokens",
+		"_value": 11,
+		"model": "test-model",
+		"category": "output",
+		"host": "fixture-host"
+	}
+]

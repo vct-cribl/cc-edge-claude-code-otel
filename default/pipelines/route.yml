@@ -4,10 +4,20 @@ comments: []
 routes:
   - id: session-logs
     name: Session Logs (File Monitor)
-    final: true
+    final: false
     disabled: false
     pipeline: claude_telemetry
     description: "Claude Code session JSONL transcripts (includes subagent files)"
+    enableOutputExpression: false
+    filter: datatype=='claude-code-session'
+    clones: []
+    output: __group
+  - id: claude-tokens
+    name: Claude Token Metrics
+    final: true
+    disabled: false
+    pipeline: claude_tokens
+    description: "Claude Code token usage metrics"
     enableOutputExpression: false
     filter: datatype=='claude-code-session'
     clones: []
