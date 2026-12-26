@@ -2,7 +2,8 @@
 
 ## Overview
 
-This Cribl Edge pack defines 10 Claude Code telemetry sources (9 file monitors + 1 OTLP receiver). Session logs, command history, usage stats, and OTLP are enabled by default; application logs, plans, tasks, teams, and plugins are optional and disabled by default.
+This Cribl Edge pack defines 10 Claude Code telemetry sources (9 file monitors + 1 OTLP receiver). Session logs, command history, usage stats, and OTLP are
+enabled by default; application logs, plans, tasks, teams, and plugins are optional and disabled by default.
 
 1. **Session logs** — Monitors the Claude Code projects directory for `.jsonl` conversation transcript files and ships them in real time.
 2. **Command history** — `~/.claude/history.jsonl`
@@ -16,7 +17,7 @@ This Cribl Edge pack defines 10 Claude Code telemetry sources (9 file monitors +
 
 ## Architecture
 
-```
+```text
 Claude Code (CLI) ──writes──▶ ~/.claude/projects/**/*.jsonl
        │                                 │
        │                      Cribl Edge (file monitor)
@@ -32,18 +33,22 @@ This pack collects two distinct types of data from Claude Code. You can enable o
 
 ### Session Logs (File Monitor)
 
-The file monitor input reads the `.jsonl` transcript files that Claude Code writes to disk during every conversation. These contain the **full content** of each session — what the user asked, what Claude responded, which tools were invoked, and what they returned. Use this data for:
+The file monitor input reads the `.jsonl` transcript files that Claude Code writes to disk during every conversation. These contain the **full content** of each
+session — what the user asked, what Claude responded, which tools were invoked, and what they returned. Use this data for:
 
 - **Audit and compliance** — Complete record of every interaction
 - **Session replay** — Reconstruct exactly what happened in a conversation
 - **Content analysis** — Search across prompts, responses, and tool outputs
 - **Cost tracking** — Per-session model usage, token counts, and USD cost from summary events
 
-> **Session file accumulation:** Claude Code writes one `.jsonl` file per conversation. The `cleanupPeriodDays` setting in `~/.claude/settings.json` controls how long transcripts are retained (default: 30 days, set to `0` to disable). With heavy daily usage, tens of thousands of files can accumulate if this is not set.
+> **Session file accumulation:** Claude Code writes one `.jsonl` file per conversation. The `cleanupPeriodDays` setting in `~/.claude/settings.json` controls
+> how long transcripts are retained (default: 30 days, set to `0` to disable). With heavy daily usage, tens of thousands of files can accumulate if this is not
+> set.
 
 ### OpenTelemetry (OTLP)
 
-The OTLP input receives **operational telemetry** pushed directly from Claude Code's built-in OpenTelemetry instrumentation over gRPC. This is structured metrics and logs — not conversation content. Use this data for:
+The OTLP input receives **operational telemetry** pushed directly from Claude Code's built-in OpenTelemetry instrumentation over gRPC. This is structured
+metrics and logs — not conversation content. Use this data for:
 
 - **Observability dashboards** — API latency, error rates, throughput
 - **Resource monitoring** — Token consumption trends, model usage patterns
@@ -52,7 +57,7 @@ The OTLP input receives **operational telemetry** pushed directly from Claude Co
 
 ### Choosing Between Them
 
-```
+```text
 Session Logs (File Monitor)
 ───────────────────────────────────────────────────
 What it captures         Full conversation content (prompts, responses, tool calls)
@@ -86,11 +91,13 @@ Contains PII             No
 
 ## Setup: Session Logs (File Monitor)
 
-The file monitor input requires two things: an environment variable telling Cribl Edge where the session logs live, and filesystem permissions so the Cribl Edge process can read them.
+The file monitor input requires two things: an environment variable telling Cribl Edge where the session logs live, and filesystem permissions so the Cribl Edge
+process can read them.
 
 ### Step 1: Set the `CLAUDE_HOME` Environment Variable
 
-All file monitor paths use `$CLAUDE_HOME/.claude/<subdir>` to resolve their target directories. Set `CLAUDE_HOME` to the **home directory** of the user that runs Claude Code. This variable must be set in the Cribl Edge environment. Restart the Cribl service after setting it.
+All file monitor paths use `$CLAUDE_HOME/.claude/<subdir>` to resolve their target directories. Set `CLAUDE_HOME` to the **home directory** of the user that
+runs Claude Code. This variable must be set in the Cribl Edge environment. Restart the Cribl service after setting it.
 
 > Note: replace `<user>` with the user that runs Claude Code.
 
@@ -119,7 +126,7 @@ Or add it via **System Properties > Environment Variables > System variables**.
 
 > After setting the variable, restart the Cribl Edge service for it to take effect.
 
-```
+```text
 Platform                 CLAUDE_HOME Value
 ─────────────────────────────────────────────────────────
 Linux                    /home/{user}
@@ -127,15 +134,17 @@ macOS                    /Users/{user}
 Windows                  C:\Users\{user}
 ```
 
-> **Note:** Some recent Claude Code versions on Linux may use `~/.config/claude/projects/` instead. Verify which directory contains your `.jsonl` session files before configuring the input.
+> **Note:** Some recent Claude Code versions on Linux may use `~/.config/claude/projects/` instead. Verify which directory contains your `.jsonl` session files
+> before configuring the input.
 
 ### Step 2: Grant Filesystem Permissions
 
 Claude Code creates `.jsonl` files with restrictive permissions. The approach to granting Cribl Edge read access differs by platform.
 
-#### Linux
+#### Linux permissions
 
-Cribl Edge typically runs as the `cribl` user. Since Claude Code creates files with mode `0600` (owner-only), POSIX ACLs are required to grant read access without changing file ownership.
+Cribl Edge typically runs as the `cribl` user. Since Claude Code creates files with mode `0600` (owner-only), POSIX ACLs are required to grant read access
+without changing file ownership.
 
 **Directory ACLs:**
 
@@ -163,7 +172,8 @@ find /home/<user>/.claude/projects/ -type d -exec setfacl -m m::r-x {} +
 
 **Cron Job for New Files:**
 
-Since Claude Code will keep creating files with mode `0600`, add a cron job to periodically fix ACL masks on new `.jsonl` files. This cron entry must be added to the **`cribl` user's** crontab (not root), so the ACL changes are applied in the correct user context:
+Since Claude Code will keep creating files with mode `0600`, add a cron job to periodically fix ACL masks on new `.jsonl` files. This cron entry must be added
+to the **`cribl` user's** crontab (not root), so the ACL changes are applied in the correct user context:
 
 ```bash
 # Edit the cribl user's crontab
@@ -184,9 +194,10 @@ getfacl /home/<user>/.claude/projects/<project>/<session-id>.jsonl | grep mask
 # Expected: mask::r--
 ```
 
-#### macOS
+#### macOS permissions
 
-On macOS, Cribl Edge is typically installed under the current user account (not a separate `cribl` service user). If Edge is running as the same user that owns the Claude Code session files, no additional permission changes are needed.
+On macOS, Cribl Edge is typically installed under the current user account (not a separate `cribl` service user). If Edge is running as the same user that owns
+the Claude Code session files, no additional permission changes are needed.
 
 If Edge runs as a different user, grant read access using macOS ACLs:
 
@@ -199,7 +210,8 @@ chmod +a "cribl allow read,readattr,readextattr,readsecurity,list,search" /Users
 chmod -R +a "cribl allow read,readattr,readextattr,readsecurity,list,search" /Users/<user>/.claude/projects/
 ```
 
-> **Note:** macOS does not support POSIX ACL masks the way Linux does. The `chmod +a` syntax is macOS-specific (uses the NFSv4 ACL model). A periodic `launchd` job or cron entry may still be needed if new files are created with restrictive permissions.
+> **Note:** macOS does not support POSIX ACL masks the way Linux does. The `chmod +a` syntax is macOS-specific (uses the NFSv4 ACL model). A periodic `launchd`
+> job or cron entry may still be needed if new files are created with restrictive permissions.
 
 **Verification:**
 
@@ -211,9 +223,10 @@ ls -le /Users/<user>/.claude/projects/
 sudo -u cribl cat /Users/<user>/.claude/projects/<project>/<session-id>.jsonl | head -1
 ```
 
-#### Windows
+#### Windows permissions
 
-On Windows, Cribl Edge runs as the `LocalSystem` account by default. `LocalSystem` has broad read access to local files, so in most cases no additional permissions are required.
+On Windows, Cribl Edge runs as the `LocalSystem` account by default. `LocalSystem` has broad read access to local files, so in most cases no additional
+permissions are required.
 
 If Cribl Edge is configured to run under a custom service account, grant that account read access to the Claude Code projects directory:
 
@@ -248,7 +261,8 @@ Get-Content "C:\Users\<user>\.claude\projects\<project>\<session-id>.jsonl" -Fir
 
 ## Setup: OpenTelemetry (OTLP)
 
-The OTLP input is preconfigured in the pack and listens on port 4317 out of the box — no Cribl-side setup is needed. You just need to configure Claude Code to send telemetry to it.
+The OTLP input is preconfigured in the pack and listens on port 4317 out of the box — no Cribl-side setup is needed. You just need to configure Claude Code to
+send telemetry to it.
 
 Set the following environment variables in the shell where you run Claude Code:
 
@@ -263,7 +277,7 @@ export OTEL_LOGS_EXPORT_INTERVAL=5000
 export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
 ```
 
-```
+```text
 Variable                                              Description
 ─────────────────────────────────────────────────────────────────────────────────────────
 CLAUDE_CODE_ENABLE_TELEMETRY                          Enables Claude Code's built-in OTel instrumentation
@@ -276,7 +290,8 @@ OTEL_LOGS_EXPORT_INTERVAL                             Logs flush interval in ms 
 OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE     Metrics temporality (delta)
 ```
 
-> **Tip:** Add these exports to your shell profile (`.bashrc`, `.zshrc`, etc.) so they persist across sessions. If Cribl Edge is running on a remote host, replace `localhost` with the appropriate hostname or IP.
+> **Tip:** Add these exports to your shell profile (`.bashrc`, `.zshrc`, etc.) so they persist across sessions. If Cribl Edge is running on a remote host,
+> replace `localhost` with the appropriate hostname or IP.
 
 ---
 
@@ -288,16 +303,16 @@ These are preconfigured in the pack. This section is for reference — no action
 
 All file monitors resolve paths via `$CLAUDE_HOME/.claude/<subdir>`. Each sets a `datatype` metadata field for downstream routing.
 
-| Input | Path | Filter | Recursive | Interval |
-|---|---|---|---|---|
-| `claude-code-session` | `projects` | `*.jsonl` | Yes | 300s |
-| `claude-code-history` | `.` | `history.jsonl` | No | 30s |
-| `claude-code-stats` | `.` | `stats-cache.json` | No | 60s |
-| `claude-code-logs` | `logs` | `*.jsonl` | Yes | 60s |
-| `claude-code-plans` | `plans` | `*.md` | No | 60s |
-| `claude-code-tasks` | `tasks` | `*.json` | Yes | 60s |
-| `claude-code-teams` | `teams` | `config.json` | Yes | 60s |
-| `claude-code-plugins` | `plugins` | `installed_plugins.json` | No | 120s |
+| Input                 | Path       | Filter                   | Recursive | Interval |
+| --------------------- | ---------- | ------------------------ | --------- | -------- |
+| `claude-code-session` | `projects` | `*.jsonl`                | Yes       | 300s     |
+| `claude-code-history` | `.`        | `history.jsonl`          | No        | 30s      |
+| `claude-code-stats`   | `.`        | `stats-cache.json`       | No        | 60s      |
+| `claude-code-logs`    | `logs`     | `*.jsonl`                | Yes       | 60s      |
+| `claude-code-plans`   | `plans`    | `*.md`                   | No        | 60s      |
+| `claude-code-tasks`   | `tasks`    | `*.json`                 | Yes       | 60s      |
+| `claude-code-teams`   | `teams`    | `config.json`            | Yes       | 60s      |
+| `claude-code-plugins` | `plugins`  | `installed_plugins.json` | No        | 120s     |
 
 ### Input: `claude-code-otel`
 
@@ -330,13 +345,14 @@ Forwards events to the Cribl Stream worker group for further routing and deliver
 
 ## Reference: Session Log Event Types
 
-Each line in a `.jsonl` session log file is a standalone JSON object. Most event types share a common envelope with fields like `sessionId`, `uuid`, `timestamp`, `cwd`, and `type`. The `assistant` and `user` events additionally carry an API-shaped `message` object with `content` blocks and `usage` telemetry.
+Each line in a `.jsonl` session log file is a standalone JSON object. Most event types share a common envelope with fields like `sessionId`, `uuid`,
+`timestamp`, `cwd`, and `type`. The `assistant` and `user` events additionally carry an API-shaped `message` object with `content` blocks and `usage` telemetry.
 
 ### Top-Level Event Types
 
 Identified by the `type` field on each JSON object:
 
-```
+```text
 Type                     Description
 ─────────────────────────────────────────────────────────
 assistant                Claude's response turns (text, tool invocations, token usage)
@@ -352,7 +368,7 @@ queue-operation          Message queue lifecycle events (enqueue/dequeue)
 
 `progress` events contain a `data.type` field that identifies the specific kind of progress update:
 
-```
+```text
 Subtype                  Description
 ─────────────────────────────────────────────────────────
 agent_progress           Subagent (Task tool) execution progress and streamed responses
@@ -393,7 +409,7 @@ Claude Code emits 13 telemetry signals over OTLP — 8 metrics and 5 events.
 
 Exported via `OTEL_METRICS_EXPORTER`. These are numerical measurements collected at the interval defined by `OTEL_METRIC_EXPORT_INTERVAL`.
 
-```
+```text
 Metric                                Description
 ─────────────────────────────────────────────────────────────────────────────
 claude_code.session.count              Number of Claude Code sessions started
@@ -410,7 +426,7 @@ claude_code.commit.count               Git commits created
 
 Exported via `OTEL_LOGS_EXPORTER`. These are discrete log entries emitted when specific actions occur during a session.
 
-```
+```text
 Event                                  Description
 ─────────────────────────────────────────────────────────────────────────────
 claude_code.user_prompt                User prompt submitted to Claude
@@ -433,25 +449,25 @@ claude_code.tool_decision              Model's decision to invoke a specific too
 3. Verify the route is not disabled in the Cribl UI.
 4. Confirm the output destination is reachable.
 
-**EACCES errors in worker log (Linux):**
-The `cribl` user cannot read the `.jsonl` files. Run the ACL mask fix commands from the [Linux permissions](#linux) section and restart the Cribl Edge worker:
+**EACCES errors in worker log (Linux):** The `cribl` user cannot read the `.jsonl` files. Run the ACL mask fix commands from the
+[Linux permissions](#linux-permissions) section and restart the Cribl Edge worker:
 
 ```bash
 sudo -u cribl /opt/cribl/bin/cribl restart
 ```
 
-**Access denied errors (Windows):**
-If running Edge under a custom service account (not `LocalSystem`), apply the NTFS permissions from the [Windows permissions](#windows) section and restart the Cribl Edge service:
+**Access denied errors (Windows):** If running Edge under a custom service account (not `LocalSystem`), apply the NTFS permissions from the
+[Windows permissions](#windows-permissions) section and restart the Cribl Edge service:
 
 ```powershell
 Restart-Service CriblEdge
 ```
 
-**Path separator issues (Windows):**
-Ensure the `CLAUDE_HOME` variable uses backslashes (`\`) and not forward slashes. The File Monitor source on Windows expects native Windows paths.
+**Path separator issues (Windows):** Ensure the `CLAUDE_HOME` variable uses backslashes (`\`) and not forward slashes. The File Monitor source on Windows
+expects native Windows paths.
 
-**Stale file tracking:**
-Cribl Edge tracks file state in its kvstore. If you need to re-ingest files from the beginning, stop the worker, clear the relevant kvstore directories, and restart.
+**Stale file tracking:** Cribl Edge tracks file state in its kvstore. If you need to re-ingest files from the beginning, stop the worker, clear the relevant
+kvstore directories, and restart.
 
 - Linux/macOS: `/opt/cribl/state/kvstore/default/file_claude-code-logs*/`
 - Windows: `C:\ProgramData\Cribl\state\kvstore\default\file_claude-code-logs*\`
@@ -471,14 +487,17 @@ Cribl Edge tracks file state in its kvstore. If you need to re-ingest files from
 ## Release Notes
 
 - **1.3.0** — 2026-12-26
-  - Add per-minute `claude_tokens` metrics from each message's final usage, counted once by message ID and summed by model, category, and host; transcript lines continue through the existing raw route
+  - Add per-minute `claude_tokens` metrics from each message's final usage, counted once by message ID and summed by model, category, and host; transcript lines
+    continue through the existing raw route
   - Disable application logs, plans, tasks, teams, and plugins inputs by default
 - **1.2.7** — 2026-03-11
-  - Increase `claude-code-session` interval 30s → 300s — `~/.claude/projects/` grows to 20K+ files with normal usage; statting the full tree every 30s causes sustained high CPU. 5-minute polling is ample for audit/analysis use cases
+  - Increase `claude-code-session` interval 30s → 300s — `~/.claude/projects/` grows to 20K+ files with normal usage; statting the full tree every 30s causes
+    sustained high CPU. 5-minute polling is ample for audit/analysis use cases
   - Increase `claude-code-logs` and `claude-code-tasks` intervals 30s → 60s — reduces stat overhead on recursive directories
   - Add session file accumulation note to README with `cleanupPeriodDays` context and example cron job
 - **1.2.6** — 2026-03-11
-  - Enable `tailOnly: true` on all file inputs — eliminates re-reading 121MB+ of JSONL data every poll cycle; Claude session files are append-only, only new appended data needs processing
+  - Enable `tailOnly: true` on all file inputs — eliminates re-reading 121MB+ of JSONL data every poll cycle; Claude session files are append-only, only new
+    appended data needs processing
   - Enable `checkFileModTime: true` on all file inputs — skips unchanged files entirely, eliminating I/O across 18K+ file paths in `.claude/projects/`
   - Increase interval 10s → 30s on `claude-code-session` and `claude-code-logs`
   - Add `CLAUDE.md` version bump policy (AI may bump minor/patch; major requires human approval)
@@ -508,17 +527,20 @@ Cribl Edge tracks file state in its kvstore. If you need to re-ingest files from
 
 ## Authors
 
-* Andrew Hendrix
-* Jacob Evans
+- Andrew Hendrix
+- Jacob Evans
 
 To contact us, please reach the pack maintainers on [Cribl Community Slack](https://cribl-community.slack.com).
 
 ## Contributing to the Pack
 
-To contribute to this Pack, or to report any issues or enhancement requests, please connect with **the pack maintainers** on [Cribl Community Slack](https://cribl-community.slack.com).
+To contribute to this Pack, or to report any issues or enhancement requests, please connect with **the pack maintainers** on
+[Cribl Community Slack](https://cribl-community.slack.com).
 
 ## License
+
 ---
+
 This Pack uses the following license: [`Apache 2.0`](https://github.com/criblio/appscope/blob/master/LICENSE)
 
 ---
