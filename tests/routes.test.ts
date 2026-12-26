@@ -161,7 +161,9 @@ describe("route flow (dynamic)", () => {
 				// A route behind a non-final route with the same filter gets a clone,
 				// which the first-match flow cannot show: run its pipeline directly.
 				const earlier = routesForFlow.slice(0, routesForFlow.indexOf(route));
-				if (earlier.some((r) => r.filter === route.filter && r.final === false)) {
+				if (
+					earlier.some((r) => r.filter === route.filter && r.final === false)
+				) {
 					const output = await client.runPipeline(route.pipeline, sampleId, {
 						pack: packId,
 					});
