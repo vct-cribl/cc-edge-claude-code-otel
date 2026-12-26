@@ -222,7 +222,7 @@ inputs:
         value: "'claude-code-plugins'"
 
   claude-code-otel:
-    disabled: false
+    disabled: true
     sendToRoutes: true
     pqEnabled: false
     streamtags:
@@ -239,7 +239,6 @@ inputs:
     maxActiveCxn: 1000
     extractLogs: false
     type: open_telemetry
-    disabled: true
     metadata:
       - name: datatype
         value: "'claude-code-otel'"
