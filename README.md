@@ -305,7 +305,7 @@ All file monitors resolve paths via `$CLAUDE_HOME/.claude/<subdir>`. Each sets a
 
 | Input                 | Path       | Filter                   | Recursive | Interval |
 | --------------------- | ---------- | ------------------------ | --------- | -------- |
-| `claude-code-session` | `projects` | `*.jsonl`                | Yes       | 300s     |
+| `claude-code-session` | `projects` | `*.jsonl`                | Yes       | 30s      |
 | `claude-code-history` | `.`        | `history.jsonl`          | No        | 30s      |
 | `claude-code-stats`   | `.`        | `stats-cache.json`       | No        | 60s      |
 | `claude-code-logs`    | `logs`     | `*.jsonl`                | Yes       | 60s      |
@@ -318,7 +318,8 @@ All file monitors resolve paths via `$CLAUDE_HOME/.claude/<subdir>`. Each sets a
 
 - **Type:** OpenTelemetry (`open_telemetry`)
 - **Protocol:** gRPC
-- **Host:** `0.0.0.0`
+- **State:** Disabled by default
+- **Host:** `127.0.0.1`
 - **Port:** `4317`
 - **TLS:** Disabled
 - **Auth:** None
@@ -489,7 +490,9 @@ kvstore directories, and restart.
 - **1.3.0** — 2026-12-26
   - Add per-minute `claude_tokens` metrics from each message's final usage, counted once by message ID and summed by model, category, and host; transcript lines
     continue through the existing raw route
-  - Disable application logs, plans, tasks, teams, and plugins inputs by default
+  - Disable application logs, plans, tasks, teams, plugins, and OTLP inputs by default; bind OTLP to `127.0.0.1`
+  - Read transcripts and history every 30s with the `AI CLI JSONL` breaker and a three-day file age limit; history is read from the start
+  - Set `sourcetype`, `index`, session fields, and `enduser_id` on transcript and history events in the pack
 - **1.2.7** — 2026-03-11
   - Increase `claude-code-session` interval 30s → 300s — `~/.claude/projects/` grows to 20K+ files with normal usage; statting the full tree every 30s causes
     sustained high CPU. 5-minute polling is ample for audit/analysis use cases
