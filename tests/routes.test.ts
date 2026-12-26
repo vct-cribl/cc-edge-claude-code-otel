@@ -135,7 +135,22 @@ describe("route flow (dynamic)", () => {
 
 		it(`${routeId} routes a synthetic event to its pipeline`, async () => {
 			const { field, value } = parsed;
-			const event = { [field]: value, _raw: "{}", _time: Date.now() / 1000 };
+			const event = {
+				[field]: value,
+				_raw: "{}",
+				_time: Date.now() / 1000,
+				message: {
+					id: `route-${routeId}`,
+					model: "test-model",
+					stop_reason: "end_turn",
+					usage: {
+						input_tokens: 1,
+						output_tokens: 1,
+						cache_creation: {},
+						cache_read_input_tokens: 0,
+					},
+				},
+			};
 
 			const client = makeClient();
 			const packId = getInstalledPackId();
@@ -143,6 +158,18 @@ describe("route flow (dynamic)", () => {
 				event,
 			]);
 			try {
+				// A route behind a non-final route with the same filter gets a clone,
+				// which the first-match flow cannot show: run its pipeline directly.
+				const earlier = routesForFlow.slice(0, routesForFlow.indexOf(route));
+				if (
+					earlier.some((r) => r.filter === route.filter && r.final === false)
+				) {
+					const output = await client.runPipeline(route.pipeline, sampleId, {
+						pack: packId,
+					});
+					expect(output.length).toBeGreaterThan(0);
+					return;
+				}
 				const result = await client.runRouteFlow(sampleId, [event], {
 					pack: packId,
 				});

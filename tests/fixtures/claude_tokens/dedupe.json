@@ -1,0 +1,17 @@
+[
+	{
+		"_time": 1767225659,
+		"host": "fixture-host",
+		"_raw": "{\"type\":\"assistant\",\"message\":{\"id\":\"message-one\",\"model\":\"test-model\",\"content\":[{\"type\":\"text\",\"text\":\"synthetic fixture text\"}],\"usage\":{\"input_tokens\":10,\"output_tokens\":1,\"cache_creation\":{\"ephemeral_5m_input_tokens\":1,\"ephemeral_1h_input_tokens\":2},\"cache_read_input_tokens\":3}}}"
+	},
+	{
+		"_time": 1767225661,
+		"host": "fixture-host",
+		"_raw": "{\"type\":\"assistant\",\"message\":{\"id\":\"message-one\",\"model\":\"test-model\",\"content\":[{\"type\":\"text\",\"text\":\"synthetic fixture text\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":12,\"output_tokens\":7,\"cache_creation\":{\"ephemeral_5m_input_tokens\":3,\"ephemeral_1h_input_tokens\":4},\"cache_read_input_tokens\":5}}}"
+	},
+	{
+		"_time": 1767225670,
+		"host": "fixture-host",
+		"_raw": "{\"type\":\"assistant\",\"message\":{\"id\":\"message-two\",\"model\":\"test-model\",\"content\":[{\"type\":\"text\",\"text\":\"synthetic fixture text\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":2,\"output_tokens\":4,\"cache_creation\":{\"ephemeral_5m_input_tokens\":1,\"ephemeral_1h_input_tokens\":2},\"cache_read_input_tokens\":3}}}"
+	}
+]

@@ -81,7 +81,7 @@ inputs:
         value: "'claude-code-stats'"
 
   claude-code-logs:
-    disabled: false
+    disabled: true
     sendToRoutes: true
     pqEnabled: false
     streamtags: []
@@ -108,7 +108,7 @@ inputs:
         value: "'claude-code-logs'"
 
   claude-code-plans:
-    disabled: false
+    disabled: true
     sendToRoutes: true
     pqEnabled: false
     streamtags: []
@@ -135,7 +135,7 @@ inputs:
         value: "'claude-code-plans'"
 
   claude-code-tasks:
-    disabled: false
+    disabled: true
     sendToRoutes: true
     pqEnabled: false
     streamtags: []
@@ -162,7 +162,7 @@ inputs:
         value: "'claude-code-tasks'"
 
   claude-code-teams:
-    disabled: false
+    disabled: true
     sendToRoutes: true
     pqEnabled: false
     streamtags: []
@@ -189,7 +189,7 @@ inputs:
         value: "'claude-code-teams'"
 
   claude-code-plugins:
-    disabled: false
+    disabled: true
     sendToRoutes: true
     pqEnabled: false
     streamtags: []

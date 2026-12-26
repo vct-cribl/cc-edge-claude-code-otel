@@ -1,0 +1,77 @@
+streamtags: []
+groups: {}
+asyncFuncTimeout: 1000
+description: >-
+  Emits Claude token metrics from the final usage update for each message.
+functions:
+  - id: serde
+    filter: "_raw && !message"
+    disabled: false
+    conf:
+      mode: extract
+      type: json
+      srcField: _raw
+  - id: drop
+    filter: "!(message && message.id && message.model && message.usage && message.stop_reason)"
+    disabled: false
+  - id: suppress
+    filter: "true"
+    disabled: false
+    conf:
+      keyExpr: message.id
+      allow: 1
+      suppressPeriodSec: 86400
+      dropEventsMode: true
+  - id: eval
+    filter: "true"
+    disabled: false
+    conf:
+      add:
+        - name: token_values
+          value: >-
+            [
+              {category: 'input', value: message.usage.input_tokens || 0},
+              {category: 'output', value: message.usage.output_tokens || 0},
+              {category: 'cache_write_5m', value: (message.usage.cache_creation && message.usage.cache_creation.ephemeral_5m_input_tokens) || 0},
+              {category: 'cache_write_1h', value: (message.usage.cache_creation && message.usage.cache_creation.ephemeral_1h_input_tokens) || 0},
+              {category: 'cache_read', value: message.usage.cache_read_input_tokens || 0}
+            ]
+  - id: unroll
+    filter: "true"
+    disabled: false
+    conf:
+      srcExpr: token_values
+      dstField: token_usage
+  - id: eval
+    filter: "true"
+    disabled: false
+    conf:
+      add:
+        - name: category
+          value: token_usage.category
+        - name: model
+          value: message.model
+        - name: value
+          value: token_usage.value
+      # Text leaves here, so it cannot pass even if a later function fails to load.
+      keep:
+        - _time
+        - host
+        - category
+        - model
+        - value
+      remove:
+        - "*"
+  - id: aggregation
+    filter: "true"
+    disabled: false
+    conf:
+      metricsMode: true
+      aggregations:
+        - sum(value).as(claude_tokens)
+      groupbys:
+        - model
+        - category
+        - host
+      timeWindow: 1m
+      cumulative: false

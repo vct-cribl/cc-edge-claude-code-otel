@@ -102,6 +102,31 @@ describe("pipeline behavior (fixture-driven)", () => {
 
 				if (fixture.expectedFile !== null) {
 					const expected = loadEvents(fixture.expectedFile);
+					if (fixture.pipeline === "claude_tokens") {
+						// The preview also returns the events the pipeline dropped.
+						result.splice(
+							0,
+							result.length,
+							...result.filter((event) => !event.__dropped),
+						);
+						result.sort((a, b) =>
+							String(a.category).localeCompare(String(b.category)),
+						);
+						expect(JSON.stringify(result)).not.toContain(
+							"synthetic fixture text",
+						);
+						expect(
+							result.every(
+								(event) =>
+									!("message" in event) &&
+									!("message_id" in event) &&
+									!("_raw" in event) &&
+									!("id" in event) &&
+									!("path" in event) &&
+									!("session" in event),
+							),
+						).toBe(true);
+					}
 					assertPartialMatch(
 						result,
 						expected,
@@ -109,7 +134,7 @@ describe("pipeline behavior (fixture-driven)", () => {
 					);
 				}
 
-				if (!SKIP_REQUIRED_FIELDS) {
+				if (!SKIP_REQUIRED_FIELDS && fixture.pipeline !== "claude_tokens") {
 					CriblClient.assertRequiredFields(result);
 				}
 			} finally {
