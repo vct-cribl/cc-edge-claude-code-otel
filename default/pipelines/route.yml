@@ -6,7 +6,7 @@ routes:
     name: Session Logs (File Monitor)
     final: false
     disabled: false
-    pipeline: claude_telemetry
+    pipeline: claude_sessions
     description: "Claude Code session JSONL transcripts (includes subagent files)"
     enableOutputExpression: false
     filter: datatype=='claude-code-session'
@@ -26,7 +26,7 @@ routes:
     name: History (File Monitor)
     final: true
     disabled: false
-    pipeline: claude_telemetry
+    pipeline: claude_history_stamp
     description: "Claude Code command history"
     enableOutputExpression: false
     filter: datatype=='claude-code-history'

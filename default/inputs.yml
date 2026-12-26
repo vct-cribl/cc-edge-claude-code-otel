@@ -5,7 +5,8 @@ inputs:
     pqEnabled: false
     streamtags: []
     mode: manual
-    interval: 300
+    interval: 30
+    maxAgeDur: 3d
     filenames:
       - "*.jsonl"
     filterArchivedFiles: false
@@ -22,6 +23,8 @@ inputs:
     recurse: true
     type: file
     path: "$CLAUDE_HOME/.claude/projects"
+    breakerRulesets:
+      - AI CLI JSONL
     metadata:
       - name: datatype
         value: "'claude-code-session'"
@@ -34,9 +37,10 @@ inputs:
     mode: manual
     interval: 30
     filenames:
-      - "*history.jsonl"
+      - "history.jsonl"
     filterArchivedFiles: false
-    tailOnly: true
+    tailOnly: false
+    maxAgeDur: 3d
     idleTimeout: 300
     checkFileModTime: true
     forceText: false
@@ -49,6 +53,8 @@ inputs:
     recurse: false
     type: file
     path: "$CLAUDE_HOME/.claude"
+    breakerRulesets:
+      - AI CLI JSONL
     metadata:
       - name: datatype
         value: "'claude-code-history'"
@@ -221,7 +227,7 @@ inputs:
     pqEnabled: false
     streamtags:
       - vct
-    host: 0.0.0.0
+    host: 127.0.0.1
     port: 4317
     tls:
       disabled: true
@@ -233,6 +239,7 @@ inputs:
     maxActiveCxn: 1000
     extractLogs: false
     type: open_telemetry
+    disabled: true
     metadata:
       - name: datatype
         value: "'claude-code-otel'"
