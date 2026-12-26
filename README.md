@@ -2,7 +2,7 @@
 
 ## Overview
 
-This Cribl Edge pack collects Claude Code telemetry from 10 sources (9 file monitors + 1 OTLP receiver) and forwards it to a Cribl Stream worker group for indexing, analysis, and search:
+This Cribl Edge pack defines 10 Claude Code telemetry sources (9 file monitors + 1 OTLP receiver). Session logs, command history, usage stats, and OTLP are enabled by default; application logs, plans, tasks, teams, and plugins are optional and disabled by default.
 
 1. **Session logs** — Monitors the Claude Code projects directory for `.jsonl` conversation transcript files and ships them in real time.
 2. **Command history** — `~/.claude/history.jsonl`
@@ -470,6 +470,9 @@ Cribl Edge tracks file state in its kvstore. If you need to re-ingest files from
 
 ## Release Notes
 
+- **1.3.0** — 2026-12-26
+  - Add per-minute `claude_tokens` metrics from each message's final usage, counted once by message ID and summed by model, category, and host; transcript lines continue through the existing raw route
+  - Disable application logs, plans, tasks, teams, and plugins inputs by default
 - **1.2.7** — 2026-03-11
   - Increase `claude-code-session` interval 30s → 300s — `~/.claude/projects/` grows to 20K+ files with normal usage; statting the full tree every 30s causes sustained high CPU. 5-minute polling is ample for audit/analysis use cases
   - Increase `claude-code-logs` and `claude-code-tasks` intervals 30s → 60s — reduces stat overhead on recursive directories
