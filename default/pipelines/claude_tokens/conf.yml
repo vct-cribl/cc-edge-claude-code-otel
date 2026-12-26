@@ -53,7 +53,16 @@ functions:
           value: message.model
         - name: value
           value: token_usage.value
-  - id: aggregate-token-metrics
+      # Text leaves here, so it cannot pass even if a later function fails to load.
+      keep:
+        - _time
+        - host
+        - category
+        - model
+        - value
+      remove:
+        - "*"
+  - id: aggregation
     filter: "true"
     disabled: false
     conf:
@@ -66,4 +75,3 @@ functions:
         - host
       timeWindow: 1m
       cumulative: false
-      flushOnStreamClose: false
